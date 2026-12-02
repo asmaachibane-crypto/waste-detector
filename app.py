@@ -1,7 +1,3 @@
-#On va utiliser Gradio, une bibliothèque Python qui permet de créer rapidement
-#  une interface web pour un modèle de Machine Learning.
-#L'utilisateur n'aura pas besoin de connaître Python :
-#  il ouvrira simplement l'application dans son navigateur.
 # On va utiliser Gradio, une bibliothèque Python qui permet de créer rapidement
 # une interface web pour un modèle de Machine Learning.
 # L'utilisateur n'aura pas besoin de connaître Python :
@@ -76,16 +72,16 @@ RECOMMENDATIONS = {
 def classify_image(image):
 
     if image is None:
-        return {}, "Please upload an image first."
+        return {}, '<div class="result-wrapper"><p class="status-msg">Please upload an image first.</p></div>'
 
     try:
 
         # Appeler le modèle IA
         category, confidence, probabilities = predict_waste(image)
 
-        # Formater les probabilités en pourcentages
+        # Passer directement les probabilités entre 0 et 1 (gr.Label applique lui-même le * 100)
         formatted_results = {
-            key: value * 100
+            key: float(value)
             for key, value in probabilities.items()
         }
 
@@ -116,7 +112,7 @@ def classify_image(image):
 
     except Exception as error:
 
-        return {}, f"Prediction error: {str(error)}"
+        return {}, f'<div class="result-wrapper"><p class="status-msg">Prediction error: {str(error)}</p></div>'
 
 
 # Thème Gradio personnalisé (Vert, Bleu, Jaune)
@@ -181,7 +177,7 @@ CUSTOM_CSS = """
 
 .app-header-desc {
     margin: 0;
-    color: #334155;
+    color: #334155 !important;
     font-size: 0.95rem;
     line-height: 1.5;
 }
@@ -202,19 +198,19 @@ CUSTOM_CSS = """
 
 .pill-yellow {
     background-color: #fef9c3;
-    color: #854d0e;
+    color: #854d0e !important;
     border: 1px solid #fde047;
 }
 
 .pill-blue {
     background-color: #e0f2fe;
-    color: #075985;
+    color: #075985 !important;
     border: 1px solid #7dd3fc;
 }
 
 .pill-green {
     background-color: #dcfce7;
-    color: #166534;
+    color: #166534 !important;
     border: 1px solid #86efac;
 }
 
@@ -242,9 +238,15 @@ button.primary:hover {
     margin-top: 6px;
 }
 
+.status-msg {
+    margin: 0;
+    color: #1e293b !important;
+    font-size: 0.95rem;
+}
+
 .result-header h3 {
     margin: 0 0 12px 0 !important;
-    color: #0f172a;
+    color: #0f172a !important;
     font-size: 1.15rem;
     border-bottom: 2px solid #fef08a;
     padding-bottom: 6px;
@@ -257,18 +259,28 @@ button.primary:hover {
     margin-bottom: 16px;
 }
 
-.badge-category {
+.badge-category,
+.badge-category strong {
     background: #dcfce7;
-    color: #14532d;
+    color: #14532d !important;
+    border-color: #4ade80;
+}
+
+.badge-category {
     border: 1px solid #4ade80;
     padding: 6px 12px;
     border-radius: 8px;
     font-size: 0.92rem;
 }
 
-.badge-confidence {
+.badge-confidence,
+.badge-confidence strong {
     background: #e0f2fe;
-    color: #0c4a6e;
+    color: #0c4a6e !important;
+    border-color: #38bdf8;
+}
+
+.badge-confidence {
     border: 1px solid #38bdf8;
     padding: 6px 12px;
     border-radius: 8px;
@@ -283,7 +295,7 @@ button.primary:hover {
 
 .rec-section-heading h4 {
     margin: 0 !important;
-    color: #0369a1;
+    color: #0369a1 !important;
     font-size: 1.05rem;
 }
 
@@ -296,7 +308,7 @@ button.primary:hover {
 
 .rec-card p {
     margin: 6px 0 0 0;
-    color: #334155;
+    color: #1e293b !important;
     font-size: 0.94rem;
     line-height: 1.45;
 }
@@ -311,19 +323,28 @@ button.primary:hover {
 .rec-green {
     background-color: #f0fdf4;
     border-color: #16a34a;
-    color: #14532d;
+}
+
+.rec-green .rec-title span {
+    color: #14532d !important;
 }
 
 .rec-blue {
     background-color: #f0f9ff;
     border-color: #0284c7;
-    color: #0c4a6e;
+}
+
+.rec-blue .rec-title span {
+    color: #0c4a6e !important;
 }
 
 .rec-yellow {
     background-color: #fefce8;
     border-color: #eab308;
-    color: #713f12;
+}
+
+.rec-yellow .rec-title span {
+    color: #713f12 !important;
 }
 
 /* Pied de page */
@@ -337,8 +358,13 @@ button.primary:hover {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    color: #475569;
+    color: #475569 !important;
     font-size: 0.88rem;
+}
+
+.app-footer span,
+.app-footer strong {
+    color: #475569 !important;
 }
 """
 
@@ -393,7 +419,7 @@ with gr.Blocks(
                 num_top_classes=5
             )
 
-            recommendation_output = gr.Markdown(
+            recommendation_output = gr.HTML(
                 label="Recycling Recommendation"
             )
 
